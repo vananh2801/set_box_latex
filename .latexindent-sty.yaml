@@ -1,0 +1,6 @@
+# Dùng cùng .latexindent.yaml khi format set_box.sty:
+# latexindent -l=.latexindent.yaml,.latexindent-sty.yaml set_box.sty
+# Các cặp begin/end trong định nghĩa macro không phải môi trường đang mở.
+fineTuning:
+  environments:
+    name: '(?!)'

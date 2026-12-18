@@ -1,0 +1,11 @@
+# Chỉ thụt lề; chạy latexindent -l, không dùng -m để giữ nguyên ngắt dòng.
+defaultIndent: "\t"
+indentPreamble: 1
+noAdditionalIndent:
+  document: 0
+preambleCommandsBeforeEnvironments: 1
+lookForAlignDelims:
+  tabular: 0
+fineTuning:
+  ifElseFi:
+    name: '(?<!newif\\)(?!@?[iI]f[a-zA-Z@]*?\{)@?[iI]f[a-zA-Z@]*?'
