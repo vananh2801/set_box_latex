@@ -6,6 +6,7 @@ Chạy từ thư mục dự án, cần TeX Live (`pdflatex`), Poppler (`pdftoppm
 ```sh
 bash tests/compare.sh
 python3 tests/check-hide.py
+python3 tests/check-guide-examples.py
 ```
 
 `compare.sh` biên dịch hai lượt, cố định seed PGF bằng 1 rồi raster PDF ở
@@ -20,11 +21,14 @@ ngưỡng sai khác. Kết quả và ảnh được giữ ở `tests/out/` (khô
   macro màu được lưu tại thời điểm gọi lệnh; chúng không tạo nội dung PDF.
 - `example.tex`: 4 trang; `HDSD.tex`: 17 trang.
 
-Các baseline trong `baseline/` được dựng bằng `set_box.sty` gốc ở commit
-`ff04970`. Baseline `compat.md5` cũng được dựng riêng bằng bản gốc này,
-không lấy kết quả của bản refactor làm chuẩn. `compare.sh --update` chỉ dùng
-trong bản làm việc cô lập chứa gói gốc đã tin cậy, không dùng để chấp nhận
-sai khác của bản đang sửa.
+Baseline của `regress`, `compat` và `example` được dựng bằng `set_box.sty`
+gốc ở commit `ff04970`, không lấy kết quả của bản refactor làm chuẩn.
+Baseline `HDSD.md5` được cập nhật khi rà soát tài liệu ngày 18/12/2026 để
+phản ánh các ví dụ registry/helper, cú pháp có dấu `*` và giải thích bộ đếm
+mới; PDF 17 trang đã được biên dịch và kiểm tra bố cục trước khi cập nhật.
+Các trang danh mục 35 kiểu khung vẫn giữ nguyên. Không dùng
+`compare.sh --update` để chấp nhận sai khác ngoài các sửa đổi có chủ đích
+đã được kiểm tra; ba baseline hồi quy còn lại phải giữ bản gốc.
 
 `hide.tex` kiểm tra hành vi sửa lỗi bằng các khẳng định trong TeX: nội dung
 cần ẩn mà bị chạy sẽ gây lỗi biên dịch; các bộ đếm phải tăng đúng một lần mỗi
@@ -39,3 +43,9 @@ Có thể truyền thư mục chứa phiên bản gói khác để đối chứn
 ```sh
 python3 tests/check-hide.py /duong/dan/thu-muc-chua-goi
 ```
+
+`check-guide-examples.py` lấy mã trực tiếp từ các khối `verbatim` của
+`HDSD.tex`, biên dịch hai ví dụ tài liệu hoàn chỉnh, thử bản sao kiểu
+`bgBOXnew` với tên mới và kiểm tra ví dụ ẩn nhận xét thứ 2–3. Kiểm tra này
+bắt được lỗi cú pháp trong đoạn mã minh họa vốn chỉ được in ra khi biên
+dịch PDF hướng dẫn.
