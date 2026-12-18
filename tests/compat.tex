@@ -1,0 +1,91 @@
+% Bộ test hồi quy trực quan cho set_box.sty.
+% Mỗi trang là một kiểu khung (0-35) với các ca: đánh số, không đánh số,
+% trong tcolorbox (hiện/ẩn khung), lồng nhau, có tiêu đề phụ và \loigiai.
+% Cuối file có thêm: kiểu người dùng tự khai báo, \bgBOXnew, \setboxHide,
+% \setboxColframe/Colback/Colbacktitle.
+\documentclass[12pt,a4paper,twoside]{article}
+\usepackage[utf8]{vietnam}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{ntheorem}
+\usepackage[loigiai]{ex_test}
+\usepackage{set_box}
+\usepackage{indentfirst}
+\usepackage{lipsum}
+\setboxColframeSetDefault{brown}
+\setboxColbackSetDefault{black!5}
+\setboxColbacktitleSetDefault{brown!30}
+\theoremstyle{immini}
+\theoremheaderfont{\color{brown!70!black}\bf\fontfamily{lmss}\selectfont}
+\makeatletter
+\newcommand{\kieucuatoi}{%
+	\def\sb@begin{}
+	\def\sb@end{\par\noindent\hfill\textit{\sb@sublabelthmBracket}}
+	\def\sb@beginbox{%
+		\begin{tcolorbox}[
+			resetlist,
+			breakable,
+			enhanced,
+			colback=\sb@colback,
+			colframe=\sb@colframe,
+			colbacktitle=\sb@colbacktitle,
+			coltitle=black,
+			title={\sb@labelthmshort}
+		]
+	}
+	\def\endbox{\end{tcolorbox}}
+	\ifsb@InTcolorbox
+		\Ifsb@hideboxInTcb
+		\def\sb@begin{\sb@labelthmshortDot}
+		\def\sb@end{\par\noindent\hfill\textit{\sb@sublabelthmBracket}}
+		\def\sb@beginbox{}
+		\def\endbox{}
+	\fi
+	\fi
+}
+\makeatother
+\newtheorem*{customstar}{Riêng không số}
+\setTheoBox*{customstar}{\kieucuatoi}
+\setboxColframe{customstar}{purple}
+\setboxColback{customstar}{yellow!15}
+\setboxColbacktitle{customstar}{green!20}
+% Các kiểm tra trạng thái không tạo nội dung trên PDF baseline.
+\makeatletter
+\begingroup
+\def\sb@testColorChannel#1#2{%
+	\def\sb@testColorValue{#2}%
+	\csname setboxCol#1\endcsname{ex}{\sb@testColorValue}%
+	\def\sb@testColorValue{black}%
+	\def\sb@testColorExpected{#2}%
+	\@for\sb@testColorEnv:=ex,chc\do{%
+		\expandafter\ifx\csname sb@\sb@testColorEnv col#1\endcsname\sb@testColorExpected
+		\else
+			\PackageError{compat-test}{Sai mau #1 cua \sb@testColorEnv}{}%
+		\fi
+	}%
+}
+\sb@testColorChannel{frame}{red!75!black}
+\sb@testColorChannel{back}{yellow!20}
+\sb@testColorChannel{backtitle}{green!30}
+\endgroup
+\makeatother
+\begin{document}
+\section*{Kiểu riêng: đổi trạng thái ẩn và hiện khung}
+\begin{customstar}[Ngoài]Nội dung không hiện số.\end{customstar}
+\hideboxInTcb{customstar}
+\begin{tcolorbox}
+	\begin{customstar}[Ẩn khung]Nội dung vẫn hiện.\end{customstar}
+\end{tcolorbox}
+\showboxInTcb{customstar}
+\begin{tcolorbox}
+	\begin{customstar}[Hiện lại khung]Màu riêng vẫn được giữ.\end{customstar}
+\end{tcolorbox}
+\section*{Ẩn nội dung theo thứ tự khi không hiện số}
+\setcounter{customstar}{0}
+\setboxHide[2,3]{customstar}
+\begin{customstar}[Một]Hiện lần một.\end{customstar}
+\begin{customstar}[Hai]Không được hiện lần hai.\end{customstar}
+\begin{customstar}[Ba]Không được hiện lần ba.\end{customstar}
+\begin{customstar}[Bốn]Hiện lần bốn.\end{customstar}
+\end{document}

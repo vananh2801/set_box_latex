@@ -1,0 +1,193 @@
+% Bộ test hồi quy trực quan cho set_box.sty.
+% Mỗi trang là một kiểu khung (0-35) với các ca: đánh số, không đánh số,
+% trong tcolorbox (hiện/ẩn khung), lồng nhau, có tiêu đề phụ và \loigiai.
+% Cuối file có thêm: kiểu người dùng tự khai báo, \bgBOXnew, \setboxHide,
+% \setboxColframe/Colback/Colbacktitle.
+\documentclass[12pt,a4paper,twoside]{article}
+\usepackage[utf8]{vietnam}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{ntheorem}
+\usepackage[loigiai]{ex_test}
+\usepackage{set_box}
+\usepackage{indentfirst}
+\usepackage{lipsum}
+\setboxColframeSetDefault{brown}
+\setboxColbackSetDefault{black!5}
+\setboxColbacktitleSetDefault{brown!30}
+\theoremstyle{immini}
+\theoremheaderfont{\color{brown!70!black}\bf\fontfamily{lmss}\selectfont}
+\makeatletter
+% \MKstyle{n}: khai báo ba môi trường cho kiểu n
+%   tn{n} có đánh số, tu{n} không đánh số, th{n} có đánh số và ẩn khung trong tcolorbox
+\newcommand{\MKstyle}[1]{%
+	\newtheorem{tn#1}{Số}%
+	\newtheorem*{tu#1}{Không số}%
+	\newtheorem{th#1}{Ẩn}%
+	\setTheoBox{tn#1}{#1}%
+	\setTheoBox*{tu#1}{#1}%
+	\setTheoBox{th#1}{#1}%
+	\hideboxInTcb{th#1}%
+}
+% \TESTstyle{n}: nội dung một trang test
+\newcommand{\TESTstyle}[1]{%
+	\section*{Kiểu #1}
+	\begin{tn#1}[Tên phụ]
+	\lipsum[2]
+	\end{tn#1}
+	\begin{tn#1}
+	Không tiêu đề phụ.
+	\end{tn#1}
+	\begin{tu#1}[Tên phụ]
+	Không đánh số.
+	\end{tu#1}
+	\begin{th#1}[Ẩn khung]
+	Ngoài tcolorbox thì vẫn có khung.
+	\end{th#1}
+	\begin{tcolorbox}[colback=yellow!10]
+	\begin{tn#1}[Trong tcolorbox]
+	Khung hiện trong tcolorbox.
+	\end{tn#1}
+	\begin{tu#1}[Trong tcolorbox]
+	Không số, trong tcolorbox.
+	\end{tu#1}
+	\begin{th#1}[Trong tcolorbox]
+	Khung ẩn trong tcolorbox.
+	\end{th#1}
+	\end{tcolorbox}
+	\begin{tn#1}[Lồng]
+	Ngoài.
+	\begin{tu#1}[Con]
+	Môi trường lồng.
+	\begin{th#1}
+	Lồng sâu.
+	\end{th#1}
+	\end{tu#1}
+	\end{tn#1}
+	\begin{tn#1}[Danh sách]
+	\begin{itemize}
+	\item Mục một;
+	\item Mục hai.
+	\end{itemize}
+	\loigiai{Lời giải ngắn.}
+	\end{tn#1}
+	\clearpage
+}
+\makeatother
+\newcommand{\RunStyle}[1]{\MKstyle{#1}\TESTstyle{#1}}
+\begin{document}
+\RunStyle{0}
+\RunStyle{1}
+\RunStyle{2}
+\RunStyle{3}
+\RunStyle{4}
+\RunStyle{5}
+\RunStyle{6}
+\RunStyle{7}
+\RunStyle{8}
+\RunStyle{9}
+\RunStyle{10}
+\RunStyle{11}
+\RunStyle{12}
+\RunStyle{13}
+\RunStyle{14}
+\RunStyle{15}
+\RunStyle{16}
+\RunStyle{17}
+\RunStyle{18}
+\RunStyle{19}
+\RunStyle{20}
+\RunStyle{21}
+\RunStyle{22}
+\RunStyle{23}
+\RunStyle{24}
+\RunStyle{25}
+\RunStyle{26}
+\RunStyle{27}
+\RunStyle{28}
+\RunStyle{29}
+\RunStyle{30}
+\RunStyle{31}
+\RunStyle{32}
+\RunStyle{33}
+\RunStyle{34}
+\RunStyle{35}
+%%%%%%%%%% Kiểu người dùng khai báo theo cấu trúc chuẩn của HDSD %%%%%%%%%%
+\makeatletter
+\newcommand{\kieucuatoi}{%
+	\def\sb@begin{}
+	\def\sb@end{\par\noindent\hfill\textit{\sb@sublabelthmBracket}}
+	\def\sb@beginbox{%
+		\begin{tcolorbox}[
+				resetlist,
+				breakable,
+				enhanced,
+				colback=\sb@colback,
+				colframe=\sb@colframe,
+				colbacktitle=\sb@colbacktitle,
+				coltitle=black,
+				title={\sb@labelthmshort}
+			]
+			}
+			\def\endbox{\end{tcolorbox}}
+	\ifsb@InTcolorbox
+		\Ifsb@hideboxInTcb
+		\def\sb@begin{\sb@labelthmshortDot}
+		\def\sb@end{\par\noindent\hfill\textit{\sb@sublabelthmBracket}}
+		\def\sb@beginbox{}
+		\def\endbox{}
+	\fi
+	\fi
+}
+\makeatother
+\newtheorem{kr}{Riêng}
+\setTheoBox{kr}{\kieucuatoi}
+\newtheorem{krh}{RiêngẨn}
+\setTheoBox{krh}{\kieucuatoi}
+\hideboxInTcb{krh}
+\newtheorem{bgn}{BG}
+\setTheoBox{bgn}{\bgBOXnew}
+\newtheorem{bgh}{BGẨn}
+\setTheoBox{bgh}{\bgBOXnew}
+\hideboxInTcb{bgh}
+\section*{Kiểu riêng và bgBOXnew}
+\begin{kr}[Kiểu riêng]\lipsum[1]\end{kr}
+\begin{bgn}[bgBOXnew]\lipsum[1]\end{bgn}
+\begin{tcolorbox}
+	\begin{kr}[Trong tcolorbox]Hiện khung.\end{kr}
+	\begin{krh}[Trong tcolorbox]Ẩn khung.\end{krh}
+	\begin{bgn}[Trong tcolorbox]Hiện khung.\end{bgn}
+	\begin{bgh}[Trong tcolorbox]Ẩn khung.\end{bgh}
+\end{tcolorbox}
+\clearpage
+%%%%%%%%%% Màu khung riêng cho từng môi trường %%%%%%%%%%
+\newtheorem{mau}{Màu}
+\setboxColframe{mau}{red}
+\setboxColback{mau}{yellow!20}
+\setboxColbacktitle{mau}{green!30}
+\setTheoBox{mau}{3}
+\newtheorem{mau2}{Màu2}
+\setboxColframe{mau2}{blue}
+\setboxColback{mau2}{cyan!10}
+\setboxColbacktitle{mau2}{orange!40}
+\setTheoBox{mau2}{12}
+\section*{Màu}
+\begin{mau}[Tên]\lipsum[1]\end{mau}
+\begin{mau2}[Tên]\lipsum[1]\end{mau2}
+\clearpage
+%%%%%%%%%% Ẩn môi trường %%%%%%%%%%
+\newtheorem{an}{Ẩn môi trường}
+\setTheoBox{an}{2}
+\setboxHide[2,3]{an}
+\newtheorem{an2}{Ẩn hết}
+\setTheoBox{an2}{2}
+\setboxHide{an2}
+\section*{Ẩn môi trường}
+\begin{an}[Một]Hiện (1).\end{an}
+\begin{an}[Hai]Ẩn (2).\end{an}
+\begin{an}[Ba]Ẩn (3).\end{an}
+\begin{an}[Bốn]Hiện (4).\end{an}
+\begin{an2}[Hết]Ẩn hết.\end{an2}
+Văn bản cuối.
+\end{document}
