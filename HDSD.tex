@@ -16,8 +16,13 @@
 \usetikzlibrary{shapes.misc,shadows}
 \usepackage{newverbs}
 \renewcommand{\verb}{\collectverb{\color{blue}}}
-\newcommand{\addzero}[1]{\ifnum#1<10 0\fi#1}
-\newcommand{\currentdate}{\the\year.\addzero{\the\month}.\addzero{\the\day}}
+% Lấy phiên bản từ chính gói đã nạp, không dùng ngày biên dịch tài liệu.
+\makeatletter
+\def\sb@docVersion#1 version #2,#3\@nil{#2}
+\edef\setBoxDocVersion{%
+	\expandafter\expandafter\expandafter\sb@docVersion
+	\csname ver@set_box.sty\endcsname\@nil}
+\makeatother
 %------------ Gán khung cho verbatim ----------
 \newtcolorbox{codeBox}{
 	breakable,
@@ -136,7 +141,7 @@
 	\pagestyle{plain}
 	\fontsize{12pt}{16pt}\selectfont
 	\begin{center}
-		\Large\bf\color{red!70!black}\fontfamily{lmss}\selectfont Hướng dẫn sử dụng gói lệnh set\_box.sty 1.\currentdate\par
+		\Large\bf\color{red!70!black}\fontfamily{lmss}\selectfont Hướng dẫn sử dụng gói lệnh set\_box.sty \setBoxDocVersion\par
 	\end{center}
 	\tableofcontents
 	\newpage
@@ -149,7 +154,7 @@
 	\end{itemize}
 	\subsection{Một số lưu ý}
 	\begin{itemize}
-		\item Gói lệnh nên đi kèm và khai báo phía sau ba gói \texttt{fontawasome5}, \texttt{ntheorem} và \texttt{ex\_test}. Có thể dùng \texttt{fontawasome} thay cho \texttt{fontawasome5}.
+		\item Nạp \texttt{ntheorem} và \texttt{ex\_test} trước \texttt{set\_box}. Gói tự nạp \texttt{fontawesome5} nếu chưa nạp \texttt{fontawesome} hoặc \texttt{fontawesome5}; có thể chủ động chọn một trong hai gói biểu tượng trước khi nạp \texttt{set\_box}.
 		\item Chỉ nên cài đặt khung cho \texttt{theorem} mới hoặc đã áp dụng khung trước đó. Hạn chế áp dụng thêm các tác động khác ngoài gói này, có thể gây lỗi.
 	\end{itemize}
 	\subsection{Đường dẫn cập nhật}
@@ -177,16 +182,16 @@
 				\verb|\setTheoBox{<tên theorem>}{<kiểu>}|
 			\end{lrbox}
 			\fbox{\usebox{\myverbcontent}}: tạo khung đánh số.
-			\item 
+			\item
 			\begin{lrbox}{\myverbcontent}
 				\verb|\setTheoBox*{<tên theorem>}{<kiểu>}|
 			\end{lrbox}
-			\fbox{\usebox{\myverbcontent}}: tạo khung không đánh số.
+			\fbox{\usebox{\myverbcontent}}: tạo khung không hiện số trên tiêu đề. Bộ đếm vẫn tăng theo từng lần dùng môi trường, kể cả lần bị ẩn bằng \verb|\setboxHide|.
 		\end{itemize}
 		Chẳng hạn:
 		\begin{verbatim}
 			\setTheoBox{dn}{2} % có đánh số thứ tự
-			\setTheoBox*{vd}{4} % không đánh số thứ tự 
+			\setTheoBox*{vd}{4} % không đánh số thứ tự
 		\end{verbatim}
 		\item \textbf{Bước 3.} Sử dụng theo cấu trúc như sau:
 		\begin{verbatim}
@@ -201,7 +206,7 @@
 			\end{vd}
 		\end{verbatim}
 	\end{itemize}\par
-	Hiện tại gói lệnh \texttt{set\_box} có sẵn $35$ kiểu (từ $0$ đến $34$), được liệt kê ở mục $3$. Trong đó, kiểu số 0 là kiểu hiển thị không có khung. Đối với các \texttt{theorem} mà thầy cô không muốn tạo khung thì hãy dùng kiểu số $0$ \textit{(đây là bước bắt buộc)}.
+	Hiện tại gói lệnh \texttt{set\_box} có sẵn $35$ kiểu (từ $0$ đến $34$), được liệt kê ở mục $3$. Trong đó, kiểu số 0 là kiểu hiển thị không có khung. Dùng kiểu số $0$ khi muốn áp dụng cách xử lý tiêu đề của \texttt{set\_box} nhưng không vẽ khung; các môi trường chưa áp dụng \verb|\setTheoBox| vẫn dùng định dạng của \texttt{ntheorem}/\texttt{ex\_test}.
 	\newpage
 	\subsubsection{Minh hoạ}
 	\begin{verbatim}
@@ -211,12 +216,14 @@
 		\usepackage{ntheorem}
 		\usepackage[loigiai]{ex_test}
 		\usepackage{set_box}
+		\theoremstyle{immini}
+		\theoremheaderfont{\bf}
 		%---------- Định nghĩa -----------
 		\newtheorem{dn}{Định nghĩa}
 		\setTheoBox{dn}{2}
 		%------------- Ví dụ -------------
-		\newtheorem{vd}*{Ví dụ}
-		\setTheoBox{vd}*{4}
+		\newtheorem*{vd}{Ví dụ}
+		\setTheoBox*{vd}{4}
 		%-------- Nội dung chính ---------
 		\begin{document}
 			\begin{dn}[Tên định nghĩa]
@@ -266,10 +273,11 @@
 			\\\hline
 		\end{tabular}
 	\end{center}\par
+	Với \verb|\setTheoBox*|, \verb|\sb@Currentlabel| rỗng và các nhãn rút gọn/đầy đủ không kèm số. Bộ đếm thực của môi trường vẫn tăng để phục vụ ẩn theo thứ tự.\par
 	Thầy cô khai báo kiểu khung riêng nằm ngoài \texttt{set\_box}. Vì trong khai báo có chứa dấu a còng \verb|@| nên ta phải khai báo trong cặp lệnh \verb|\makeatletter| và \verb|\makeatother|. Sau đây là cấu trúc chuẩn dùng cho gói \texttt{set\_box}:
 	\begin{verbatim}
 		\makeatletter
-		\newcommand{<tên kiểu>}{%
+		\newcommand{\kieucuatoi}{%
 				%%% Khai báo khung.
 				\def\sb@begin{<Định dạng 1>}
 				\def\sb@end{<Định dạng 2>}
@@ -291,9 +299,8 @@
 		}
 	\makeatother
 	\end{verbatim}
-	Cấu trúc chuẩn gồm 2 phần chính: khai báo ``định dạng khung'' và khai báo ``định dạng thay thế'' nếu dùng chức năng ẩn khung khi trong tcolorbox khác (xem thêm ở mục 2.3).\par 
-	\newpage
-	Ở mỗi phần này, chúng ta để phải khai báo đầy đủ 3 \texttt{macro} như sau:
+	Cấu trúc chuẩn gồm 2 phần chính: khai báo ``định dạng khung'' và khai báo ``định dạng thay thế'' nếu dùng chức năng ẩn khung khi trong tcolorbox khác (xem thêm ở mục 2.3).\par
+	Ở mỗi phần này, chúng ta đều cần khai báo đầy đủ 4 \texttt{macro} như sau:
 	\begin{itemize}
 		\item \verb|\sb@begin|: Xuất hiện ở đầu đoạn nội dung.
 		\begin{itemize}
@@ -307,10 +314,10 @@
 		\begin{itemize}
 			\item Nếu ta cần hiện tiêu đề phụ ở cuối (thường dùng để ghi nguồn ví dụ, bài tập,...) thì ta có thể khai báo\\
 			\verb|\def\sb@end{\par\noindent\hfill|\\
-			\verb|\textit{\sb@sublabelthmBracket}\end{tcolorbox}}|
+			\verb|\textit{\sb@sublabelthmBracket}}|
 			\item Nếu ta không cần có tiêu đề phụ ở cuối khung thì ta chỉ cần khai báo \verb|\def\sb@end{}| là được.
 		\end{itemize}
-		\item \verb|\sb@beginbox|: 
+		\item \verb|\sb@beginbox|:
 		\begin{itemize}
 			\item Ta khai báo định dạng \texttt{tcolorbox} trong cặp $[...]$ của lệnh \verb|\begin{tcolorbox}|. Thầy cô nên thêm \verb|resetlist| để \verb|itemize| và \verb|enumerate| đánh số theo cấp ban đầu.
 			\item Nếu muốn mất khung như kiểu số $0$ thì ta khai báo \verb|\def\sb@beginbox{}|
@@ -321,62 +328,58 @@
 			\item Ngược lại, nếu ta không dùng \verb|\begin{tcolorbox}| trong \verb|\sb@beginbox| thì khai báo \verb|\def\endbox{}|.
 		\end{itemize}
 	\end{itemize}\par
-	Gói \texttt{set\_box} đã khai báo sẵn lệnh \verb|\bgBOXnew| dựa trên \verb|\bgBOX| của gói \texttt{ex\_test}. Ngoài ra thầy cô có thể tham khảo cách khai báo bên trong file \texttt{set\_box.sty}.
+	Gói \texttt{set\_box} đã có sẵn \verb|\bgBOXnew|, dựa trên \verb|\bgBOX| của \texttt{ex\_test}. Từ bản \setBoxDocVersion, phần nội bộ dùng:
+	\begin{itemize}
+		\item \verb|\sb@registerStyle| để đăng ký kiểu.
+		\item \verb|\sb@defineBox| để dựng box.
+		\item \verb|\sb@hidePlain| để bỏ khung khi cần.
+	\end{itemize}\par
+	Cấu trúc khai báo đầy đủ ở trên vẫn dùng được.\par
+	Đoạn sau minh họa cách gói định nghĩa kiểu này; không chép lại \verb|\newcommand{\bgBOXnew}| sau khi đã nạp gói vì lệnh đã tồn tại. Khi viết kiểu riêng, dùng một tên lệnh khác. Các helper trong đoạn trích là chi tiết nội bộ; chỉ cần dùng \verb|\bgBOXnew| ở tham số kiểu của \verb|\setTheoBox| nếu không tùy biến.\par
 	\begin{verbatim}
 		\makeatletter
-		\newcommand{\bgBOXnew}{%
+		\sb@registerStyle{bgBOXnew}{%
 			\def\sb@begin{}
-			\def\sb@end{\par\noindent\hfill\textbf{\textit{\sb@sublabelthmBracket}}}
-			\def\sb@beginbox{
-				\begin{tcolorbox}[%
-					resetlist,
-					enhanced,
-					breakable,
-					drop fuzzy shadow southeast,
-					before skip=4mm,
-					after skip=4mm,
-					colback=yellow!7,
-					colframe=red!50!black,
-					boxrule=1pt,
-					attach boxed title to top left={
-						xshift=1cm,yshift*=1mm-\tcboxedtitleheight},
-						boxed title style={frame code={
-							\path[fill=red!30!black]
-							([yshift=-1mm,xshift=-1mm]frame.north west)
-							arc[start angle=0,end angle=180,radius=1mm]
-							([yshift=-1mm,xshift=1mm]frame.north east)
-							arc[start angle=180,end angle=0,radius=1mm];
-							\path[left color=red!60!black, 
-							right color=red!60!black,
-							middle color=red!85!black]
-							([xshift=-2mm]frame.north west) -- 
-							([xshift=2mm]frame.north east)
-							[rounded corners=1mm]-- 
-							([xshift=1mm,yshift=-1mm]frame.north east)
-							-- (frame.south east) -- (frame.south west)
-							-- ([xshift=-1mm,yshift=-1mm]frame.north west)
-							[sharp corners]-- cycle;
-							},
-						interior engine=empty},
-					fonttitle=\color{white}\bf\fontfamily{qag}\selectfont,
-					title={\sb@labelthm \sb@Currentlabel}
-					]
-				}
-			\def\endbox{\end{tcolorbox}}
-			%%% Nếu trong tcolorbox khác thì sẽ mất khung.
-			\ifsb@InTcolorbox
-				\Ifsb@hideboxInTcb
-					\def\sb@begin{\sb@labelthmshortDot}
-					\def\sb@end{\par\noindent\hfill\textbf{\textit{\sb@sublabelthmBracket}}}
-					\def\sb@beginbox{}
-					\def\endbox{}
-				\fi
-			\fi
+			\def\sb@end{\par\noindent\hfill
+				\textbf{\textit{\sb@sublabelthmBracket}}}
+			\sb@defineBox{ }{
+				sb@base,
+				drop fuzzy shadow southeast,
+				before skip=4mm, after skip=4mm,
+				colback=yellow!7, colframe=red!50!black,
+				boxrule=1pt,
+				attach boxed title to top left={
+					xshift=1cm,yshift*=1mm-\tcboxedtitleheight},
+				boxed title style={frame code={
+					\path[fill=red!30!black]
+					([yshift=-1mm,xshift=-1mm]frame.north west)
+					arc[start angle=0,end angle=180,radius=1mm]
+					([yshift=-1mm,xshift=1mm]frame.north east)
+					arc[start angle=180,end angle=0,radius=1mm];
+					\path[left color=red!60!black,
+						right color=red!60!black,
+						middle color=red!85!black]
+					([xshift=-2mm]frame.north west) --
+					([xshift=2mm]frame.north east)
+					[rounded corners=1mm]--
+					([xshift=1mm,yshift=-1mm]frame.north east)
+					-- (frame.south east) -- (frame.south west)
+					-- ([xshift=-1mm,yshift=-1mm]frame.north west)
+					[sharp corners]-- cycle;
+				}, interior engine=empty},
+				fonttitle=\color{white}\bf\fontfamily{qag}\selectfont,
+				title={\sb@labelthm \sb@Currentlabel}
+			}%
+		}{%
+			\sb@hidePlain{\sb@labelthmshortDot}{%
+				\par\noindent\hfill
+				\textbf{\textit{\sb@sublabelthmBracket}}}%
 		}
+		\newcommand{\bgBOXnew}{\csname sb@style@bgBOXnew\endcsname}
 		\makeatother
 	\end{verbatim}
 	\newpage
-	Ở tham số thứ hai của lệnh \verb|\setTheoBox|, thầy cô dùng câu lệnh vừa khai báo thay vì số:
+	Để dùng kiểu có sẵn \verb|\bgBOXnew|, truyền tên lệnh vào tham số kiểu của \verb|\setTheoBox| thay vì một số:
 	\begin{verbatim}
 		% Đã định dạng chữ trong lệnh \bgBOXnew
 		\setTheoBox*{nx}{\bgBOXnew}
@@ -397,7 +400,7 @@
 	\end{dn}
 	\subsection{Thay đổi màu khung và màu nền}
 	\subsubsection{Giới thiệu lệnh}
-	Để đổi màu mặc định, trước \verb|\setTheoBox|, ta dùng các lệnh sau:
+	Để đổi màu mặc định cho các môi trường chưa được cài màu, đặt các lệnh sau trước \verb|\setTheoBox|. Thay đổi mặc định không đổi lại màu đã gán cho một môi trường:
 	\begin{itemize}
 		\begin{lrbox}{\myverbcontent}
 			\verb|\setboxColframeSetDefault{<màu>}|
@@ -412,7 +415,7 @@
 		\end{lrbox}
 		\item Lệnh \fbox{\usebox{\myverbcontent}}: đổi màu nền tiêu đề mặc định.
 	\end{itemize}\par
-	Để đổi màu riêng, sau \verb|\setTheoBox|, ta dùng các lệnh sau:
+	Để đổi màu riêng cho một môi trường, ta dùng các lệnh sau (có thể đặt trước hoặc sau \verb|\setTheoBox|):
 	\begin{itemize}
 		\begin{lrbox}{\myverbcontent}
 			\verb|\setboxColframe{<tên môi trường>}{<màu>}|
@@ -427,8 +430,9 @@
 		\end{lrbox}
 		\item Lệnh \fbox{\usebox{\myverbcontent}}: đổi màu nền tiêu đề của môi trường.
 	\end{itemize}
+	Khi dùng \texttt{ex\_test}, đặt màu cho môi trường \verb|ex| cũng truyền màu tương ứng sang \verb|chc|.\par
 	\newpage
-	Cần lưu ý rằng các lệnh này chỉ áp dụng với các kiểu khung có sẵn của \texttt{set\_box}. Nếu thầy cô muốn áp dụng trên kiểu của thầy cô tự tạo thì nên dùng các lệnh sau để khai báo màu:
+	Các lệnh đặt màu có tác dụng khi định nghĩa kiểu khung sử dụng các macro màu dưới đây. Điều này áp dụng cả với kiểu dựng sẵn và kiểu riêng. Riêng \verb|\bgBOXnew| dùng màu cố định trong mã vẽ nên không đổi màu qua ba lệnh này; muốn thay màu của kiểu đó cần sửa bản sao kiểu riêng:
 	\begin{center}
 		\begin{tabular}{|m{4cm}|m{4.5cm}|m{6.8cm}|}
 			\hline
@@ -450,6 +454,8 @@
 		\usepackage{ntheorem}
 		\usepackage[loigiai]{ex_test}
 		\usepackage{set_box}
+		\theoremstyle{immini}
+		\theoremheaderfont{\bf}
 		%--------- Tạo môi trường Khởi động -----------
 		\newtheorem{kd}{Khởi động}
 		\setTheoBox{kd}{14}
@@ -471,6 +477,7 @@
 			\end{tc}
 		\end{document}
 	\end{verbatim}
+	\newpage
 	\subsubsection{Kết quả thu được}
 	\begin{kd}
 		Nội dung Khởi động...
@@ -478,7 +485,6 @@
 	\begin{tc}[Tên tính chất]
 		Nội dung Tính chất...
 	\end{tc}
-	\newpage
 	\subsection{Ẩn khung tự động khi sử dụng môi trường bên trong \texttt{tcolorbox}}
 	\subsubsection{Giới thiệu lệnh}
 	\begin{itemize}
@@ -489,8 +495,9 @@
 		\begin{lrbox}{\myverbcontent}
 			\verb|\hideboxInTcb{<tên môi trường>}|
 		\end{lrbox}
-		\item Lệnh \fbox{\usebox{\myverbcontent}}: ẩn ``khung'' khi sử dụng môi trường trong trong \verb|\begin{tcolorbox}...\end{tcolorbox}|.
+		\item Lệnh \fbox{\usebox{\myverbcontent}}: ẩn ``khung'' khi sử dụng môi trường trong \verb|\begin{tcolorbox}...\end{tcolorbox}|.
 	\end{itemize}\par
+	Đặt lệnh ẩn/hiện sau \verb|\setTheoBox|; nếu gọi lại \verb|\setTheoBox|, chế độ mặc định hiện khung sẽ được thiết lập lại. Các lệnh này chỉ bỏ khung, không bỏ nội dung.\par
 	\subsubsection{Minh hoạ}
 	\begin{verbatim}
 		\hideboxInTcb{dl} % Ẩn khung
@@ -520,7 +527,6 @@
 			\end{btm}
 		\end{tcolorbox}
 	\end{verbatim}
-	\newpage
 	\subsubsection{Kết quả thu được}
 	\setcounter{dl}{0}
 	\setcounter{btm}{0}
@@ -564,15 +570,13 @@
 		% Tạo môi trường nen (Nền)
 		\newenvironment{nen}{\beginNen}{\endNen}
 	\end{verbatim}
-	Để tạo một \texttt{tcolorbox} nền mà các lệnh \verb|\showboxInTcb| và \verb|\hideboxInTcb| \textit{không thể} tác động lên các môi trường bên trong, ta có thể thử sử dụng cấu trúc khai báo sau để chèn \verb|\begin{tcolorbox}| và \verb|\end{tcolorbox}|:
+	\newpage
+	Để tạo một \texttt{tcolorbox} nền mà các lệnh \verb|\showboxInTcb| và \verb|\hideboxInTcb| \textit{không thể} tác động lên các môi trường bên trong, ta có thể thử sử dụng cấu trúc khai báo sau:
 	\begin{verbatim}
 		% Tạo tcolorbox mới nen (Nền)
 		\newtcolorbox{nen}{<option>}
 	\end{verbatim}
 	\subsection{Ẩn môi trường}
-	% Cả \setTheoBox và \setTheoBox* đều đếm lượt (kể cả lượt bị ẩn).
-	% Bản * chỉ bỏ số trên tiêu đề. Danh sách ẩn dùng bộ đếm thực của ntheorem,
-	% gồm cả bộ đếm dùng chung; xem các ca kiểm tra trong tests/hide.tex.
 	\subsubsection{Giới thiệu lệnh}
 	\begin{itemize}
 		\begin{lrbox}{\myverbcontent}
@@ -582,13 +586,16 @@
 		\begin{lrbox}{\myverbcontent}
 			\verb|\setboxHide[<danh sách>]{<tên môi trường>}|
 		\end{lrbox}
-		\item Lệnh \fbox{\usebox{\myverbcontent}}: ẩn môi trường theo danh sách kể tử khi áp dụng lệnh này.
+		\item Lệnh \fbox{\usebox{\myverbcontent}}: ẩn môi trường theo danh sách kể từ khi áp dụng lệnh này.
 	\end{itemize}
 	\subsubsection{Lưu ý}
 	\begin{itemize}
 		\item Chỉ số sau khi ẩn vẫn đánh giống như chỉ số gốc khi không ẩn.
-		\item Hai lệnh này là lệnh mới của gói \texttt{set\_box}, không phải là lệnh \verb|\hideenviron| và \verb|\print| của \texttt{ex\_test}, chỉ áp dụng với các môi trường đã được xử lý bởi \verb|\setTheoBox| hoặc \verb|\setEnvBox|.
-		\item Khi cần ẩn các câu hỏi, ta có thể khai báo danh sách tương tự khi dùng \verb|\foreach|.Chẳng hạn, danh sách gồm các số từ 3 đến 5 và 10 đến 15 thì ta dùng
+		\item Cả \verb|\setTheoBox| và \verb|\setTheoBox*| đều đếm mỗi lần xuất hiện, kể cả lần bị ẩn. Bản \verb|*| chỉ không in số trên tiêu đề.
+		\item Danh sách ẩn dùng giá trị bộ đếm, không đếm lại từ lúc gọi lệnh ẩn. Muốn bắt đầu lại, dùng \verb|\setcounter{<bộ đếm>}{0}|. Gọi lại \verb|\setboxHide| với danh sách mới sẽ thay danh sách cũ.
+		\item Nếu khai báo \verb|\newtheorem{vd}[dn]{Ví dụ}|, môi trường \verb|vd| dùng chung bộ đếm \verb|dn|; danh sách ẩn và lệnh đặt lại bộ đếm đều theo \verb|dn|. Những môi trường khác dùng chung bộ đếm cũng làm thay đổi chỉ số này.
+		\item Hai lệnh này là lệnh mới của gói \texttt{set\_box}, không phải là lệnh \verb|\hideenviron| và \verb|\print| của \texttt{ex\_test}, chỉ áp dụng với các môi trường đã được xử lý bởi \verb|\setTheoBox| hoặc \verb|\setTheoBox*|.
+		\item Khi cần ẩn các câu hỏi, ta có thể khai báo danh sách tương tự khi dùng \verb|\foreach|. Chẳng hạn, danh sách gồm các số từ 3 đến 5 và 10 đến 15 thì ta dùng
 		\begin{center}
 			\verb|\setboxHide[3,...,5,10,...,15]{<tên môi trường>}|.
 		\end{center}
@@ -638,6 +645,19 @@
 	\begin{dn}
 		Nội dung của Định nghĩa 4...
 	\end{dn}
+	\subsubsection{Ẩn theo thứ tự với khung không hiện số}
+	Ví dụ sau ẩn nhận xét thứ 2 và 3; nhận xét thứ 1 và 4 vẫn hiện, không kèm số trên tiêu đề:
+	\begin{verbatim}
+		\newtheorem*{nxan}{Nhận xét}
+		\setTheoBox*{nxan}{4}
+		\setcounter{nxan}{0}
+		\setboxHide[2,3]{nxan}
+		\begin{nxan}Nhận xét thứ nhất (hiện).\end{nxan}
+		\begin{nxan}Nhận xét thứ hai (ẩn).\end{nxan}
+		\begin{nxan}Nhận xét thứ ba (ẩn).\end{nxan}
+		\begin{nxan}Nhận xét thứ tư (hiện).\end{nxan}
+	\end{verbatim}
+	Sau bốn lần dùng, bộ đếm \verb|nxan| bằng 4, dù trên box không hiện số.
 	\newpage
 	\section{Các kiểu khung có sẵn ở phiên bản hiện tại}
 	\begin{theorem0}
