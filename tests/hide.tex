@@ -1,0 +1,62 @@
+% Kiểm tra hành vi bộ đếm; lỗi phải làm pdflatex dừng.
+\documentclass{article}
+\usepackage[utf8]{vietnam}
+\usepackage{ntheorem}
+\usepackage[loigiai]{ex_test}
+\usepackage{set_box}
+\theoremstyle{immini}
+\pagestyle{empty}
+\newtheorem*{own}{Own}
+\setTheoBox*{own}{2}
+\newtheorem{parent}{Parent}
+\newtheorem{sharedstar}[parent]{SharedStar}
+\newtheorem{sharednumber}[parent]{SharedNumber}
+\setTheoBox*{sharedstar}{2}
+\setTheoBox{sharednumber}{2}
+\newcommand{\assertcount}[2]{%
+	\ifnum\value{#1}=#2\relax\else
+	\PackageError{hide-test}{Sai bo dem #1, can #2}{}%
+	\fi}
+\makeatletter
+\newcommand{\assertstar}{%
+	\ifx\sb@Currentlabel\@empty\else
+		\PackageError{hide-test}{Ban sao khong duoc hien so}{}%
+	\fi}
+\makeatother
+\begin{document}
+\setboxHide[2,3]{own}
+\begin{own}\assertstar VISIBLEOWNONE\end{own}
+\begin{own}\errmessage{HIDDENOWN-TWO}\end{own}
+\begin{own}\errmessage{HIDDENOWN-THREE}\end{own}
+\begin{own}\assertstar VISIBLEOWNFOUR\end{own}
+\assertcount{own}{4}
+% Bộ đếm không trùng tên môi trường; nối tiếp cả bản sao và thường.
+\setboxHide[2,3]{sharedstar}
+\begin{sharedstar}\assertstar VISIBLESHAREDONE\end{sharedstar}
+\begin{sharedstar}\errmessage{HIDDENSHARED-TWO}\end{sharedstar}
+\begin{sharedstar}\errmessage{HIDDENSHARED-THREE}\end{sharedstar}
+\begin{sharedstar}\assertstar VISIBLESHAREDFOUR\end{sharedstar}
+\assertcount{parent}{4}
+\setboxHide[5,6]{sharednumber}
+\begin{sharednumber}\errmessage{HIDDENNUMBER-FIVE}\end{sharednumber}
+\begin{sharednumber}\errmessage{HIDDENNUMBER-SIX}\end{sharednumber}
+\begin{sharednumber}VISIBLENUMBERSEVEN\end{sharednumber}
+\assertcount{parent}{7}
+% Đổi danh sách, đặt lại bộ đếm, khoảng số và ẩn hết.
+\setcounter{own}{0}
+\setboxHide[1,...,3]{own}
+\begin{own}\errmessage{HIDDENRANGE-ONE}\end{own}
+\begin{own}\errmessage{HIDDENRANGE-TWO}\end{own}
+\begin{own}\errmessage{HIDDENRANGE-THREE}\end{own}
+\begin{own}\assertstar VISIBLERANGEFOUR\end{own}
+\assertcount{own}{4}
+\setboxHide{own}
+\begin{own}\errmessage{HIDDENALL}\end{own}
+\assertcount{own}{5}
+\setboxHide[7]{own}
+\begin{tcolorbox}
+	\begin{own}\assertstar VISIBLENESTEDSIX\end{own}
+	\begin{own}\errmessage{HIDDENNESTED-SEVEN}\end{own}
+\end{tcolorbox}
+\assertcount{own}{7}
+\end{document}
